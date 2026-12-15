@@ -1,0 +1,1 @@
+"""MCP knowledge service."""

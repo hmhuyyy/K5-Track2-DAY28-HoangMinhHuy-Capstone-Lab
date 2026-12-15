@@ -1,0 +1,6 @@
+a2a-sdk==0.2.16
+starlette==0.46.2
+uvicorn[standard]==0.34.2
+httpx==0.28.1
+PyJWT==2.10.1
+prometheus-client==0.21.1
