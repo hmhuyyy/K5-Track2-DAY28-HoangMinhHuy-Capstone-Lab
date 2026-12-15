@@ -1,0 +1,6 @@
+# Evidence: cp4-gateway-mcp-a2a.txt
+# Timestamp (UTC): 2026-12-15T12:16:51Z
+
+=== CP4 · Gateway, MCP, RBAC 2-Layer & A2A ===
+RBAC 2-layer: viewer read_erp L1=403, L2=FORBIDDEN; Qdrant viewer search returned 3 viewer-only docs
+A2A research-agent: card public (200), unauthenticated POST rejected (401)

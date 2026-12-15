@@ -1,0 +1,12 @@
+# Evidence: cp6-observability.txt
+# Timestamp (UTC): 2026-12-15T12:16:51Z
+
+=== CP6 · Observability (Prometheus, SLO, Grafana, Langfuse) ===
+Prometheus targets up: 10/10 -> ['agent-api', 'litellm', 'mcp-actions', 'mcp-data', 'mcp-knowledge', 'pipeline', 'prometheus', 'qdrant', 'research-agent', 'sandbox-runner']
+Prometheus SLO rules loaded: AgentAvailabilityLow, AgentLatencyHigh, PipelineStalled, PipelineErrors, ScrapeDown
+Grafana health: {
+  "database": "ok",
+  "version": "12.1.1",
+  "commit": "df5de8219b41d1e639e003bf5f3a85913761d167"
+}
+Langfuse health: {"status":"OK","version":"3.227.1"}

@@ -1,0 +1,9 @@
+# Evidence: cp3-lakehouse.txt
+# Timestamp (UTC): 2026-12-15T12:16:44Z
+
+=== CP3 · Lakehouse, Contract, Delete, Replay & Qdrant ===
+Replay bronze twice: run2={'changed': False, 'rows': 0, 'quarantined': 0, 'offsets': {'vin.crm.accounts': 199, 'vin.erp.orders': 1999, 'vin.erp.credit_requests': 299}}
+Valid mutation on C-1004: credit 140000000 -> 150000000, gold_version 1 -> 2
+Contract breach on C-1004 (999M SME): HTTP 422 blocked publish; Gold stayed at v2
+Restored C-1004 -> 140000000: contract passed, Gold published v4
+Delete test: C-99999 added -> Gold 200 -> deleted -> Gold 404

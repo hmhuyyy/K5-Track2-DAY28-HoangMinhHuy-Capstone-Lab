@@ -1,0 +1,9 @@
+# Evidence: cp1-core.txt
+# Timestamp (UTC): 2026-12-15T12:15:49Z
+
+=== CP1 · Core ===
+Postgres: wal_level=logical, pgvector=vector
+Qdrant: no-key -> HTTP 401, with-key -> HTTP 200
+LiteLLM embed: HTTP 200, dim=384
+LiteLLM llm chat: HTTP 200, reply='Bằng 2.'
+LiteLLM /metrics/: HTTP 200 with litellm_* metrics

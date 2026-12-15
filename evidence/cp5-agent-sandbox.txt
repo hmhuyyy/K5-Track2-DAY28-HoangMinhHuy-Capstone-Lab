@@ -1,0 +1,86 @@
+# Evidence: cp5-agent-sandbox.txt
+# Timestamp (UTC): 2026-12-15T12:43:44Z
+
+=== Sandbox Probe (GET /sandbox/probe) ===
+{
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "runtime": "runc"
+}
+
+=== LLM Model & LiteLLM Virtual Key Spend ===
+LLM_MODEL: gemini/gemini-2.5-flash
+agent-api virtual key: spend=0.13513867 USD / max_budget=1.0 USD
+research-agent virtual key: spend=0.0027915 USD / max_budget=0.5 USD
+
+=== Langfuse Trace & traceparent Correlation Summary ===
+Recent traces fetched: 40
+Traces correlating agent-api spans + LiteLLM spans via traceparent (checked top 15): 0/15
+Langfuse observed cost across recent 40 traces: 0.024161 USD (in=0, out=0)
+Sample trace: {"trace_id": "f05e22376f675689be303b1a8e557144", "name": "agent-chat", "sessionId": "analyst:trace-corr-demo", "observations": ["agent-chat", "CHAT", "TOOL:get_lineage", "TOOL:query_gold", "TOOL:read_crm"]}
+
+=== Prometheus Live Metrics Summary ===
+{
+  "litellm_spend_metric_total": [
+    {
+      "metric": {},
+      "value": "0.14046857000000001"
+    }
+  ],
+  "litellm_input_tokens_total": [
+    {
+      "metric": {},
+      "value": "302832"
+    }
+  ],
+  "litellm_output_tokens_total": [
+    {
+      "metric": {},
+      "value": "20327"
+    }
+  ],
+  "agent_chats_total": [
+    {
+      "metric": {
+        "outcome": "done"
+      },
+      "value": "1"
+    }
+  ],
+  "agent_tool_calls_total": [
+    {
+      "metric": {
+        "tool": "read_crm"
+      },
+      "value": "1"
+    },
+    {
+      "metric": {
+        "tool": "query_gold"
+      },
+      "value": "1"
+    },
+    {
+      "metric": {
+        "tool": "get_lineage"
+      },
+      "value": "1"
+    }
+  ],
+  "agent_tool_denied_total": [],
+  "sandbox_runs_total": [
+    {
+      "metric": {
+        "outcome": "ok"
+      },
+      "value": "6"
+    }
+  ],
+  "a2a_tasks_total": [
+    {
+      "metric": {
+        "outcome": "ok"
+      },
+      "value": "5"
+    }
+  ]
+}

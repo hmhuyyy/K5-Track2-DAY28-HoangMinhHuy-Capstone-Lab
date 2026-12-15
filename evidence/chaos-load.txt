@@ -1,0 +1,12 @@
+# Chaos & Load Test Report
+# Timestamp (UTC): 2026-12-15T12:38:37Z
+
+=== Load Test (POST /tools/call -> query_gold region_summary) ===
+Concurrency: 8, Total requests: 40, Wall time: 6.17s
+Throughput: 6.48 req/s, Success: 40/40, Errors: 0
+Latency: p50=988.3ms, p95=2055.6ms, p99=2060.1ms, max=2060.1ms
+
+=== Chaos Test (Stop `pipeline` -> ScrapeDown detection -> Recover) ===
+Stopped container `pipeline`. Waiting up to 75s for Prometheus up{job='pipeline'} == 0...
+Prometheus detected pipeline down (up==0): True
+Restarted `pipeline`, Prometheus recovered (up==1): True

@@ -1,0 +1,8 @@
+# Evidence: cp2-cdc.txt
+# Timestamp (UTC): 2026-12-15T12:15:56Z
+
+=== CP2 · Data & CDC ===
+Deterministic generator (seed=20260428): sha256=98ebf156a9cb3ab9c0283583bbdf48591775c825baeb2cdf1d9427ededb2ef06
+Postgres counts: accounts=200, orders=2000, credit_requests=300
+Debezium status: {"name":"day28-pg-cdc","connector":{"state":"RUNNING","worker_id":"172.21.0.7:8083"},"tasks":[{"id":0,"state":"RUNNING","worker_id":"172.21.0.7:8083"}],"type":"source"}
+Kafka CDC topics verified: ['vin.crm.accounts', 'vin.erp.credit_requests', 'vin.erp.orders']
