@@ -67,7 +67,7 @@ def _default_values() -> dict[str, str]:
         "GRAFANA_ADMIN_PASSWORD": secrets.token_hex(16),
         "DATA_SEED": "20260428",
         "SANDBOX_IMAGE": "python:3.12-slim",
-        "MINIO_IMAGE": "minio/minio:RELEASE.2025-04-22T22-12-26Z",
+        "MINIO_IMAGE": "bitnamilegacy/minio:2025.4.22",
         "EMBEDDING_MODEL_DIR": "paraphrase-multilingual-MiniLM-L12-v2",
     }
 

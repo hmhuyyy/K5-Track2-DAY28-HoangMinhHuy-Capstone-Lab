@@ -174,18 +174,19 @@ services:
       - core-net
 
   minio:
-    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-04-22T22-12-26Z}
+    image: ${MINIO_IMAGE:-bitnamilegacy/minio:2025.4.22}
     restart: unless-stopped
     mem_limit: 800m
-    command: server /data --console-address ":9001"
     ports:
       - "127.0.0.1:28103:9000"
       - "127.0.0.1:28104:9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_DEFAULT_BUCKETS: lake,artifacts,langfuse
+      MINIO_BROWSER: "on"
     volumes:
-      - minio_data:/data
+      - minio_data:/bitnami/minio/data
     networks:
       - core-net
     healthcheck:

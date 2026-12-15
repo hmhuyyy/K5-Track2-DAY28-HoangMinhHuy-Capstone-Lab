@@ -2,7 +2,7 @@
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| Hoàng Minh Huy | _(bổ sung MSSV nếu cần)_ | `hmhuyyy` | Thực hiện độc lập (Solo): Platform, Data, Gateway/Tools, Agent, Observability, Tích hợp & Báo cáo | Toàn bộ các vai |
+| Hoàng Minh Huy | `2A202603495` | `hmhuyyy` | Thực hiện độc lập (Solo): Platform, Data, Gateway/Tools, Agent, Observability, Tích hợp & Báo cáo | Toàn bộ các vai |
 
 ## Phân công (Solo)
 - **Platform:** `docker-compose.yml` (22 container + `register-cdc`), mạng tách biệt (`core-net`, `agents-net`, `obs-net`, `sandbox-net`, `models`), `mem_limit`, `Makefile`, `scripts/init_env.py`, `scripts/up.py`, `scripts/download_models.py`.
