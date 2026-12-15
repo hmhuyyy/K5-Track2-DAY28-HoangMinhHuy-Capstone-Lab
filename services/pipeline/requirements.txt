@@ -1,0 +1,13 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+duckdb==1.2.2
+deltalake==0.25.5
+pyarrow==19.0.1
+confluent-kafka==2.8.2
+boto3==1.37.38
+psycopg[binary]==3.2.6
+qdrant-client==1.14.2
+httpx==0.28.1
+pyyaml==6.0.2
+prometheus-client==0.21.1

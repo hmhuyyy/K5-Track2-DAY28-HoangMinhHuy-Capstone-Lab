@@ -30,7 +30,7 @@ Bắt buộc có nội dung để trả lời các case chấp nhận (nhóm t�
 | Lineage | `lineage/YYYYMMDD/*.json` | OpenLineage RunEvent START/COMPLETE/FAIL mỗi bước, có `rowCount` đầu ra |
 | Contract | `contracts/` báo cáo mỗi lần chạy, `quarantine` khi vi phạm | |
 
-`confirmed_total_vnd` = tổng `amount_vnd` của các đơn đã xác nhận. **Nhóm tự chọn định nghĩa** (đơn `confirmed` hay `confirmed`+`paid`): ghi rõ định nghĩa trong `docs/` của repo nhóm; bộ chấp nhận so với chính API của hệ thống nhóm (giá trị đọc qua `query_gold`) và so với SQL trực tiếp trên Silver. Định nghĩa nào cũng được miễn **nhất quán** giữa Gold, `serving.account_features` và câu trả lời của agent.
+`confirmed_total_vnd` = tổng `amount_vnd` của các đơn đã xác nhận. **Định nghĩa áp dụng thống nhất trong dự án này:** bao gồm cả đơn trạng thái **`confirmed` và `paid`** (`status IN ('confirmed', 'paid')`, loại trừ `draft`). Định nghĩa này được đồng bộ nhất quán giữa tầng Gold (`gold/account_facts`, `gold/region_summary`), bảng `serving.account_features`, `describe_dataset`, và câu trả lời của Agent (`CONFIRMED_STATUSES=confirmed,paid`).
 
 ## Data contract (YAML, kiểu ODCS)
 
