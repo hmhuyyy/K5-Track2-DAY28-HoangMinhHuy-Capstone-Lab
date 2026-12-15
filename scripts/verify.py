@@ -126,7 +126,10 @@ def verify_cp1(env: dict[str, str]) -> None:
     reply = json.loads(b_chat)["choices"][0]["message"]["content"]
     out.append(f"LiteLLM llm chat: HTTP 200, reply={reply[:80]!r}")
 
-    c_met, b_met = http_req("http://127.0.0.1:28108/metrics/")
+    c_met, b_met = http_req(
+        "http://127.0.0.1:28108/metrics/",
+        headers={"Authorization": f"Bearer {env['LITELLM_MASTER_KEY']}"},
+    )
     assert c_met == 200 and "litellm_" in b_met, f"LiteLLM /metrics/ missing litellm_: HTTP {c_met}"
     out.append("LiteLLM /metrics/: HTTP 200 with litellm_* metrics")
     write_evidence("cp1-core.txt", out)

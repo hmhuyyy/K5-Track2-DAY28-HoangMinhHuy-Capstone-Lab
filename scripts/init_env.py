@@ -123,12 +123,16 @@ def ensure_env(env_path: Path = ENV_FILE, prom_secret_dir: Path = PROM_SECRET_DI
         print(f"[init-env] {env_path} already initialized (no changes)")
 
     prom_secret_dir.mkdir(parents=True, exist_ok=True)
-    qdrant_key_file = prom_secret_dir / "qdrant_api_key"
-    qdrant_key_file.write_text(merged["QDRANT_API_KEY"], encoding="utf-8")
-    try:
-        os.chmod(qdrant_key_file, stat.S_IRUSR | stat.S_IWUSR)
-    except OSError:
-        pass
+    for fname, env_key in (
+        ("qdrant_api_key", "QDRANT_API_KEY"),
+        ("litellm_master_key", "LITELLM_MASTER_KEY"),
+    ):
+        secret_file = prom_secret_dir / fname
+        secret_file.write_text(merged[env_key], encoding="utf-8")
+        try:
+            os.chmod(secret_file, stat.S_IRUSR | stat.S_IWUSR)
+        except OSError:
+            pass
 
     return merged
 

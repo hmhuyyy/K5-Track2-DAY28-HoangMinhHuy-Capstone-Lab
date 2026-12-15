@@ -56,8 +56,11 @@ def compose_cmd(compose_args: list[str], extra: list[str]) -> list[str]:
     return ["docker", "compose", "-p", PROJECT_NAME, *compose_args, *extra]
 
 
-def run(cmd: list[str], check: bool = True, capture: bool = False) -> subprocess.CompletedProcess[str]:
-    print(f"[up] $ {' '.join(cmd)}")
+def run(cmd: list[str], check: bool = True, capture: bool = False, redact: bool = False) -> subprocess.CompletedProcess[str]:
+    if redact:
+        print(f"[up] $ {cmd[0]} {cmd[1]} ... [redacted]")
+    else:
+        print(f"[up] $ {' '.join(cmd)}")
     return subprocess.run(
         cmd,
         cwd=str(ROOT),
@@ -169,19 +172,18 @@ def wait_oneshot_exit_zero(compose_args: list[str], service: str, timeout_s: int
 
 
 def ensure_minio_buckets(env: dict[str, str], compose_args: list[str]) -> None:
-    """Create MinIO buckets `lake`, `artifacts`, `langfuse` idempotently using pipeline image or boto3."""
+    """Create MinIO buckets `lake`, `artifacts`, `langfuse` idempotently using pipeline container env."""
     script = (
-        "import boto3; "
-        "from botocore.exceptions import ClientError; "
-        "s3 = boto3.client('s3', endpoint_url='http://minio:9000', "
-        f"aws_access_key_id={env['MINIO_ROOT_USER']!r}, "
-        f"aws_secret_access_key={env['MINIO_ROOT_PASSWORD']!r}, region_name='us-east-1'); "
+        "import os, boto3; "
+        "s3 = boto3.client('s3', endpoint_url=os.environ['MINIO_ENDPOINT'], "
+        "aws_access_key_id=os.environ['MINIO_ACCESS_KEY'], "
+        "aws_secret_access_key=os.environ['MINIO_SECRET_KEY'], region_name='us-east-1'); "
         "buckets = ['lake', 'artifacts', 'langfuse']; "
         "existing = {b['Name'] for b in s3.list_buckets().get('Buckets', [])}; "
         "[s3.create_bucket(Bucket=b) for b in buckets if b not in existing]; "
         "print('MinIO buckets ready:', sorted(buckets))"
     )
-    run(compose_cmd(compose_args, ["exec", "-T", "pipeline", "python", "-c", script]))
+    run(compose_cmd(compose_args, ["exec", "-T", "pipeline", "python", "-c", script]), redact=True)
 
 
 def seed_data(env: dict[str, str], compose_args: list[str]) -> None:
@@ -206,7 +208,8 @@ def seed_data(env: dict[str, str], compose_args: list[str]) -> None:
                 "--docs-out",
                 "/app/data/generated/documents.json",
             ],
-        )
+        ),
+        redact=True,
     )
 
 

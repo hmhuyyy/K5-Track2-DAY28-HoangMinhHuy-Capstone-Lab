@@ -11,6 +11,7 @@ import httpx
 import psycopg
 from fastapi import FastAPI, Response
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
 from services.shared.auth import ACCOUNT_ID_RE
@@ -42,6 +43,10 @@ mcp = FastMCP(
     stateless_http=True,
     json_response=True,
     streamable_http_path="/mcp",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=["127.0.0.1:*", "localhost:*", "mcp-data:*"],
+    ),
 )
 
 

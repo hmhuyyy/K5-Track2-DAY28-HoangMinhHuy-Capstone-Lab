@@ -126,6 +126,7 @@ class ResearchAgentExecutor(AgentExecutor):
                             "model": "llm",
                             "temperature": 0,
                             "max_tokens": 1024,
+                            "reasoning_effort": "none",
                             "messages": [
                                 {"role": "system", "content": RESEARCH_SYSTEM_PROMPT},
                                 {"role": "user", "content": user_prompt},

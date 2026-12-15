@@ -67,7 +67,7 @@
       "title": "LLM Spend (LiteLLM USD)",
       "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum(litellm_spend_metric) or vector(0)", "refId": "A" }],
+      "targets": [{ "expr": "sum(litellm_spend_metric_total) or vector(0)", "refId": "A" }],
       "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 4 } }
     },
     {
@@ -107,8 +107,8 @@
       "gridPos": { "x": 0, "y": 10, "w": 12, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(increase(litellm_input_tokens_metric[15m])) or vector(0)", "legendFormat": "input_tokens", "refId": "A" },
-        { "expr": "sum(increase(litellm_output_tokens_metric[15m])) or vector(0)", "legendFormat": "output_tokens", "refId": "B" }
+        { "expr": "sum(increase(litellm_input_tokens_metric_total[15m])) or vector(0)", "legendFormat": "input_tokens", "refId": "A" },
+        { "expr": "sum(increase(litellm_output_tokens_metric_total[15m])) or vector(0)", "legendFormat": "output_tokens", "refId": "B" }
       ],
       "fieldConfig": { "defaults": { "unit": "short" } }
     },

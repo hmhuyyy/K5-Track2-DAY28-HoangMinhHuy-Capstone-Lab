@@ -7,7 +7,7 @@
 services:
   vllm-embedding:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
-    mem_limit: 1500m
+    mem_limit: 3g
     command:
       - --model-id
       - /models/${EMBEDDING_MODEL_DIR:-paraphrase-multilingual-MiniLM-L12-v2}
@@ -15,10 +15,12 @@ services:
       - 0.0.0.0
       - --port
       - "8000"
+      - --tokenization-workers
+      - "2"
       - --auto-truncate
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/health >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 20
-      start_period: 20s
+      retries: 25
+      start_period: 30s

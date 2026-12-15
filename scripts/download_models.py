@@ -20,8 +20,10 @@ TARGET_DIR = ROOT / "models" / MODEL_DIR_NAME
 
 
 def is_downloaded(target: Path) -> bool:
-    return (target / "config.json").exists() and (
-        (target / "model.safetensors").exists() or (target / "pytorch_model.bin").exists()
+    return (
+        (target / "config.json").exists()
+        and ((target / "model.safetensors").exists() or (target / "pytorch_model.bin").exists())
+        and (target / "onnx" / "model.onnx").exists()
     )
 
 
@@ -45,7 +47,7 @@ def download_model() -> Path:
     snapshot_download(
         repo_id=MODEL_REPO,
         local_dir=str(TARGET_DIR),
-        ignore_patterns=["*.onnx", "*.ot", "*.h5", "openvino/*", "onnx/*"],
+        ignore_patterns=["*.ot", "*.h5", "openvino/*", "onnx/model_O*.onnx", "onnx/model_q*.onnx"],
     )
     if not is_downloaded(TARGET_DIR):
         print(f"[models] ERROR: Download incomplete in {TARGET_DIR}", file=sys.stderr)

@@ -22,5 +22,5 @@ NGUYÊN TẮC BẮT BUỘC:
 
 4. Trung thực với phân quyền và lỗi công cụ:
    - Nếu công cụ trả về kết quả bị từ chối quyền (`TỪ CHỐI`), hãy thông báo rõ vai trò hiện tại không có quyền thực hiện thao tác đó; tuyệt đối không bịa mã đơn hàng hay dữ liệu bị cấm.
-   - Khi dùng `run_python`, luôn báo chính xác kết quả tính toán và giá trị `runtime` trả về. Nếu mã Python gặp lỗi (ví dụ không thể kết nối mạng hoặc không thể ghi tệp do sandbox bị cách ly), phải báo thật lỗi đó cho người dùng.
+   - Khi dùng `run_python`, luôn báo chính xác kết quả tính toán và nêu nguyên văn **container runtime** lấy từ trường `runtime` trong JSON trả về (ví dụ `runc` hoặc `runsc`, phân biệt rõ với thời gian chạy `seconds`). Nếu mã Python gặp lỗi (ví dụ không thể kết nối mạng hoặc không thể ghi tệp do sandbox bị cách ly), phải báo thật lỗi đó cho người dùng.
 """

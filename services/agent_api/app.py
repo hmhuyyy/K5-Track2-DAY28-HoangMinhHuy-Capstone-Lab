@@ -86,6 +86,103 @@ LANGFUSE_HOST = os.environ.get("LANGFUSE_HOST", "http://langfuse-web:3000").rstr
 LANGFUSE_PUBLIC_KEY = os.environ.get("LANGFUSE_PUBLIC_KEY", "")
 LANGFUSE_SECRET_KEY = os.environ.get("LANGFUSE_SECRET_KEY", "")
 LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
+LLM_REASONING_EFFORT = os.environ.get("LLM_REASONING_EFFORT", "").strip()
+
+# Cache tool_call_id -> provider_specific_fields (e.g. Gemini thought_signature)
+# so OpenAI-format ChatOpenAI preserves signatures across multi-turn tool loops
+# without altering requests for OpenAI/Anthropic/OpenRouter models.
+_THOUGHT_SIG_CACHE: dict[str, dict[str, Any]] = {}
+_PROVIDER_NEEDS_THOUGHT_SIG: bool = False
+
+
+class ThoughtSignatureTransport(httpx.AsyncBaseTransport):
+    """Transparently preserves provider_specific_fields (thought_signature) on ChatOpenAI -> LiteLLM calls."""
+
+    def __init__(self) -> None:
+        self._inner = httpx.AsyncHTTPTransport()
+
+    def _inject_signatures(self, body_dict: dict[str, Any], force_skip_sentinel: bool = False) -> bool:
+        modified = False
+        for msg in body_dict.get("messages") or []:
+            if not isinstance(msg, dict) or msg.get("role") != "assistant":
+                continue
+            for tc in msg.get("tool_calls") or []:
+                if not isinstance(tc, dict) or tc.get("provider_specific_fields"):
+                    continue
+                tc_id = str(tc.get("id", ""))
+                if tc_id in _THOUGHT_SIG_CACHE:
+                    tc["provider_specific_fields"] = _THOUGHT_SIG_CACHE[tc_id]
+                    modified = True
+                elif force_skip_sentinel or _PROVIDER_NEEDS_THOUGHT_SIG:
+                    tc["provider_specific_fields"] = {
+                        "thought_signature": "skip_thought_signature_validator"
+                    }
+                    modified = True
+        return modified
+
+    def _rebuild_request(self, request: httpx.Request, body_dict: dict[str, Any]) -> httpx.Request:
+        new_bytes = json.dumps(body_dict, ensure_ascii=False).encode("utf-8")
+        headers = dict(request.headers)
+        headers["content-length"] = str(len(new_bytes))
+        return httpx.Request(
+            method=request.method,
+            url=request.url,
+            headers=headers,
+            content=new_bytes,
+            extensions=request.extensions,
+        )
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        global _PROVIDER_NEEDS_THOUGHT_SIG
+        is_chat = request.method.upper() == "POST" and request.url.path.endswith("/chat/completions")
+        orig_body: dict[str, Any] | None = None
+
+        if is_chat and request.content:
+            try:
+                orig_body = json.loads(request.content.decode("utf-8"))
+                if self._inject_signatures(orig_body, force_skip_sentinel=False):
+                    request = self._rebuild_request(request, orig_body)
+            except Exception:
+                orig_body = None
+
+        resp = await self._inner.handle_async_request(request)
+        if not is_chat:
+            return resp
+
+        raw = await resp.aread()
+        # Handle post-restart checkpoint replay where in-memory cache was cleared
+        if resp.status_code == 400 and orig_body is not None and b"thought_signature" in raw:
+            _PROVIDER_NEEDS_THOUGHT_SIG = True
+            if self._inject_signatures(orig_body, force_skip_sentinel=True):
+                retry_req = self._rebuild_request(request, orig_body)
+                resp = await self._inner.handle_async_request(retry_req)
+                raw = await resp.aread()
+
+        if resp.status_code == 200 and raw:
+            try:
+                data = json.loads(raw.decode("utf-8"))
+                for choice in data.get("choices") or []:
+                    msg = (choice or {}).get("message") or {}
+                    for tc in msg.get("tool_calls") or []:
+                        psf = tc.get("provider_specific_fields") if isinstance(tc, dict) else None
+                        tc_id = str(tc.get("id", "")) if isinstance(tc, dict) else ""
+                        if psf and tc_id:
+                            _THOUGHT_SIG_CACHE[tc_id] = psf
+                            _PROVIDER_NEEDS_THOUGHT_SIG = True
+                            if len(_THOUGHT_SIG_CACHE) > 2000:
+                                _THOUGHT_SIG_CACHE.clear()
+            except Exception:
+                pass
+
+        return httpx.Response(
+            status_code=resp.status_code,
+            headers=resp.headers,
+            content=raw,
+            request=request,
+        )
+
+    async def aclose(self) -> None:
+        await self._inner.aclose()
 
 TOOL_SERVER_MAP = {
     "describe_dataset": ("mcp_data", MCP_DATA_URL),
@@ -587,7 +684,23 @@ def _build_tools(
     ]
 
 
-def _build_agent(checkpointer: AsyncPostgresSaver, tools: list[StructuredTool], traceparent: str):
+def _build_agent(
+    checkpointer: AsyncPostgresSaver,
+    tools: list[StructuredTool],
+    traceparent: str,
+    thread_key: str = "",
+):
+    extra_body: dict[str, Any] = {}
+    if LLM_REASONING_EFFORT:
+        extra_body["reasoning_effort"] = LLM_REASONING_EFFORT
+    parts = traceparent.split("-")
+    if len(parts) == 4:
+        extra_body["metadata"] = {
+            "trace_id": parts[1],
+            "parent_observation_id": parts[2],
+            "session_id": thread_key,
+        }
+    async_client = httpx.AsyncClient(transport=ThoughtSignatureTransport(), timeout=90.0)
     llm = ChatOpenAI(
         model="llm",
         api_key=LITELLM_API_KEY,
@@ -595,6 +708,8 @@ def _build_agent(checkpointer: AsyncPostgresSaver, tools: list[StructuredTool], 
         temperature=0,
         max_tokens=LLM_MAX_TOKENS,
         default_headers={"traceparent": traceparent},
+        extra_body=extra_body or None,
+        http_async_client=async_client,
     )
     if _USE_CREATE_AGENT_V1:
         return _create_agent_fn(
@@ -827,7 +942,7 @@ async def _run_agent_turn(
                 chat_span.set_attribute("langfuse.session.id", thread_key)
                 tp = _current_traceparent()
                 tools = _build_tools(claims, user_jwt, thread_key, tracker)
-                agent = _build_agent(CHECKPOINTER, tools, traceparent=tp)
+                agent = _build_agent(CHECKPOINTER, tools, traceparent=tp, thread_key=thread_key)
                 config = {"configurable": {"thread_id": thread_key}}
 
                 result = await agent.ainvoke(invoke_input, config=config)
