@@ -1,0 +1,24 @@
+# Lightweight CPU embedding override for 16 GiB RAM laptops (permitted by docs/SERVICES.md).
+# Replaces vllm-openai-cpu (~3.5 GiB RAM) with HuggingFace TEI CPU (~500 MiB RAM),
+# preserving OpenAI-compatible /v1/embeddings, alias `embed`, 384 dimensions, offline ./models mount, and internal `models` network.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.tei.yml up -d
+# or:    make up-tei
+
+services:
+  vllm-embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    mem_limit: 1500m
+    command:
+      - --model-id
+      - /models/${EMBEDDING_MODEL_DIR:-paraphrase-multilingual-MiniLM-L12-v2}
+      - --hostname
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --auto-truncate
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s

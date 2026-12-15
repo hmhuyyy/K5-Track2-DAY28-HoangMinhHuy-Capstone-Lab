@@ -1,0 +1,25 @@
+# Optional bonus compose override for running a local Qwen model via Ollama (no external LLM API cost).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.local-llm.yml --profile local-llm up -d
+# Then set in .llm.env:
+#   LLM_MODEL=ollama/qwen2.5:7b-instruct
+#   LLM_API_KEY=local-ollama
+#   OLLAMA_API_BASE=http://ollama-qwen:11434
+
+services:
+  ollama-qwen:
+    image: ollama/ollama:0.6.5
+    profiles: ["local-llm"]
+    restart: unless-stopped
+    mem_limit: 6g
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - models
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  ollama_data:

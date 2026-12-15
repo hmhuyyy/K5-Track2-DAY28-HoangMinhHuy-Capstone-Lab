@@ -1,12 +1,17 @@
 .env
 .openrouter.env
 .llm.env
+.runtime.env
 *.env
 *.pem
 *.key
 volumes/
 .work/
+models/
+data/generated/
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 .DS_Store
+*.log
