@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Day28Dashboards
+    orgId: 1
+    folder: Capstone Day 28
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

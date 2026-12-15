@@ -1,0 +1,79 @@
+groups:
+  - name: day28_slo_recording
+    interval: 15s
+    rules:
+      - record: day28:agent_availability_1h
+        expr: |
+          (
+            sum(increase(day28_agent_chats_total{outcome!="error"}[1h]))
+            /
+            clamp_min(sum(increase(day28_agent_chats_total[1h])), 1)
+          )
+
+      - record: day28:agent_latency_p95_5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(day28_agent_chat_seconds_bucket[5m]))
+          )
+
+  - name: day28_slo_alerts
+    interval: 15s
+    rules:
+      - alert: AgentAvailabilityLow
+        expr: |
+          day28:agent_availability_1h < 0.99
+          and sum(increase(day28_agent_chats_total[1h])) >= 10
+        for: 1m
+        labels:
+          severity: critical
+          service: agent-api
+        annotations:
+          summary: "Agent chat availability dropped below 99% over 1h"
+          description: "Availability is {{ $value | humanizePercentage }} with >= 10 requests in the last hour."
+
+      - alert: AgentLatencyHigh
+        expr: |
+          day28:agent_latency_p95_5m > 20
+          and sum(increase(day28_agent_chats_total[5m])) >= 5
+        for: 1m
+        labels:
+          severity: warning
+          service: agent-api
+        annotations:
+          summary: "Agent chat p95 latency exceeded 20s over 5m"
+          description: "Observed p95 latency is {{ $value }}s across >= 5 chat requests."
+
+      - alert: PipelineStalled
+        # Uses bronze step heartbeat (called every minute by Airflow), NOT time since last Gold publish,
+        # so an idle system with no source mutations does NOT fire false-positive alerts.
+        expr: |
+          absent(day28_pipeline_steps_total{step="bronze",outcome="ok"})
+          or sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: pipeline
+        annotations:
+          summary: "CDC Lakehouse pipeline heartbeat stalled (no bronze ok in 15m)"
+          description: "Airflow/pipeline bronze step has not recorded a successful execution in the last 15 minutes."
+
+      - alert: PipelineErrors
+        expr: |
+          sum(increase(day28_pipeline_steps_total{outcome=~"error|failed"}[10m])) > 0
+        for: 30s
+        labels:
+          severity: warning
+          service: pipeline
+        annotations:
+          summary: "Pipeline step errors or contract failures detected in last 10m"
+          description: "One or more pipeline steps recorded error/failed outcome in the last 10 minutes."
+
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus target {{ $labels.job }} ({{ $labels.instance }}) is down"
+          description: "Target has reported up == 0 for more than 1 minute."
